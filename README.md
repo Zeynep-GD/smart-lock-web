@@ -28,7 +28,7 @@ npm install
 npm run dev
 ```
 
-👥 Sistem Rolleri ve Yetkiler
+## 👥 Sistem Rolleri ve Yetkiler
 Sistemde Rol Bazlı Erişim Kontrolü (RBAC) uygulanmaktadır.
 
 Sıradan Kullanıcı: Web paneline erişimi yoktur. Yalnızca sisteme kayıtlı parmak iziyle kapıdan fiziksel geçiş yapabilir.
