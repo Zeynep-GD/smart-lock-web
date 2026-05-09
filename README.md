@@ -16,7 +16,7 @@ Projeyi bilgisayarınızda yerel ortamda çalıştırmak için aşağıdaki komu
 
 ```bash
 # 1. Repoyu bilgisayarınıza klonlayın:
-git clone [https://github.com/Zeynep-GD/smart-lock-web.git](https://github.com/Zeynep-GD/smart-lock-web.git)
+git clone https://github.com/Zeynep-GD/smart-lock-web.git
 
 # 2. Proje dizinine girin:
 cd smart-lock-web
