@@ -110,7 +110,6 @@ function Users() {
                   <th className="p-4 font-medium">Sistem Rolü</th>
                   <th className="p-4 font-medium">İletişim</th>
                   <th className="p-4 font-medium">Sensör Slotu</th>
-                  <th className="p-4 font-medium text-right">İşlemler</th>
                 </tr>
               </thead>
               <tbody className="text-sm">
