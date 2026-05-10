@@ -8,11 +8,13 @@ function Dashboard() {
   const { user } = useAuth();
   const [logs, setLogs] = useState([]);
   const [activeAlarms, setActiveAlarms] = useState(0);
+  const [doorStatus, setDoorStatus] = useState('Kilitli'); 
+  const [isDoorLoading, setIsDoorLoading] = useState(false);
 
   useEffect(() => {
     const fetchLogs = async () => {
       try {
-        const response = await api.get('/logs?limit=10');
+        const response = await api.get('/logs?limit=1000');
         const formattedLogs = response.data.map(log => ({
           id: log.id,
           user: log.users?.display_name || `Bilinmeyen Parmak (Slot ${log.fingerprint_slot_raw})`,
@@ -64,6 +66,29 @@ function Dashboard() {
     };
   }, []);
 
+  const handleDoorToggle = async () => {
+    setIsDoorLoading(true);
+    try {
+      // Eğer kapı kilitliyse 'unlock' gönder, açıksa 'lock' gönder
+      const commandToSend = doorStatus === 'Kilitli' ? 'unlock' : 'lock';
+
+      // Bahar'ın commands endpoint'ine isteği atıyoruz
+      await api.post('/commands', {
+        command_type: commandToSend
+      });
+      
+      // İşlem başarılıysa ekrandaki durumu tersine çevir
+      setDoorStatus(prev => prev === 'Kilitli' ? 'Açık' : 'Kilitli');
+      console.log(`Kapıya ${commandToSend} komutu gönderildi.`);
+      
+    } catch (error) {
+      console.error("Kapı kontrol hatası", error);
+      alert(error.response?.data?.error || "Kapı kontrol edilemedi! Yetkiniz olmayabilir.");
+    } finally {
+      setIsDoorLoading(false);
+    }
+  };
+
  const exportToCSV = async () => {
     if (logs.length === 0) {
       alert("Şu anda indirilecek herhangi bir geçiş kaydı bulunmuyor.");
@@ -86,7 +111,7 @@ function Dashboard() {
     }
   };
 
-  return (
+ return (
     <div className="min-h-screen bg-light-bg dark:bg-dark-bg flex transition-colors duration-300">
       <Sidebar />
 
@@ -95,12 +120,29 @@ function Dashboard() {
           <h2 className="text-2xl font-bold text-slate-800 dark:text-white">Sistem Özeti</h2>
         </header>
         
-        {/* KARTLA*/}
+        {/* KARTLAR */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          <div className="bg-white dark:bg-dark-surface p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-dark-surfaceVariant transition-colors">
-            <h3 className="text-slate-500 dark:text-dark-textLight font-medium">Sistemdeki Loglar</h3>
-            <p className="text-3xl font-bold text-slate-800 dark:text-white mt-2">{logs.length}</p>
+          {}
+          <div className="bg-white dark:bg-dark-surface p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-dark-surfaceVariant flex items-center justify-between transition-colors">
+            <div>
+              <h3 className="text-slate-500 dark:text-dark-textLight font-medium">Kapı Durumu</h3>
+              <p className={`text-2xl font-bold mt-2 ${doorStatus === 'Açık' ? 'text-security-green' : 'text-slate-800 dark:text-white'}`}>
+                {doorStatus === 'Açık' ? '🔓 Kapı Açık' : '🔒 Kapı Kilitli'}
+              </p>
+            </div>
+            <button 
+              onClick={handleDoorToggle}
+              disabled={isDoorLoading}
+              className={`px-6 py-3 rounded-xl font-bold transition-all ${
+                doorStatus === 'Kilitli' 
+                  ? 'bg-brand-soft hover:bg-brand text-white dark:bg-dark-primary dark:text-dark-bg dark:hover:bg-brand-soft' 
+                  : 'bg-slate-200 hover:bg-slate-300 text-slate-800 dark:bg-dark-surfaceVariant dark:text-white dark:hover:bg-slate-700'
+              } disabled:opacity-50`}
+            >
+              {isDoorLoading ? 'İşleniyor...' : (doorStatus === 'Kilitli' ? 'Kilidi Aç' : 'Kilidi Kapat')}
+            </button>
           </div>
+
           <div className="bg-white dark:bg-dark-surface p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-dark-surfaceVariant transition-colors">
             <h3 className="text-slate-500 dark:text-dark-textLight font-medium">Aktif Alarmlar</h3>
             <p className={`text-3xl font-bold mt-2 ${activeAlarms > 0 ? 'text-security-red animate-pulse' : 'text-slate-800 dark:text-white'}`}>
@@ -109,9 +151,10 @@ function Dashboard() {
           </div>
         </div>
 
+        {/* LOG TABLOSU */}
         <div className="bg-white dark:bg-dark-surface rounded-2xl shadow-sm border border-slate-200 dark:border-dark-surfaceVariant overflow-hidden transition-colors">
           <div className="p-6 border-b border-slate-200 dark:border-dark-surfaceVariant flex justify-between items-center">
-            <h3 className="text-lg font-bold text-slate-800 dark:text-white">Son Geçiş Hareketleri</h3>
+            <h3 className="text-lg font-bold text-slate-800 dark:text-white">Tüm Geçiş Hareketleri </h3>
             <button 
               onClick={exportToCSV}
               className="text-sm bg-brand-action dark:bg-dark-primary/10 hover:bg-brand-soft hover:text-white dark:hover:bg-dark-primary dark:hover:text-dark-bg text-brand dark:text-dark-primary font-bold py-2 px-4 rounded-xl transition-all border border-brand/20 dark:border-dark-primary/30"
@@ -120,10 +163,11 @@ function Dashboard() {
             </button>
           </div>
           
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead>
-                <tr className="bg-slate-50 dark:bg-dark-bg text-slate-500 dark:text-dark-textLight text-xs uppercase tracking-wider">
+          {/* Kaydırılabilir Tablo Alanı */}
+          <div className="overflow-x-auto max-h-[400px] overflow-y-auto">
+            <table className="w-full text-left relative">
+              <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-dark-bg shadow-sm">
+                <tr className="text-slate-500 dark:text-dark-textLight text-xs uppercase tracking-wider">
                   <th className="p-4 font-bold">Kullanıcı</th>
                   <th className="p-4 font-bold">Durum</th>
                   <th className="p-4 font-bold">Saat</th>

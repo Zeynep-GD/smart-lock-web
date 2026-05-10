@@ -113,18 +113,8 @@ function Sidebar() {
         </nav>
 
         <div className="p-3 border-t border-white/10 dark:border-dark-surfaceVariant space-y-1">
-          <div className={`flex items-center gap-3 px-3 py-2 mb-2 bg-black/20 dark:bg-dark-surfaceVariant rounded-xl ${!isExpanded && 'justify-center'}`}>
-            <UserCircle className="text-brand-action dark:text-dark-primary flex-shrink-0" size={24} />
-            {isExpanded && (
-              <div className="overflow-hidden animate-fade-in">
-                <p className="text-sm text-white font-semibold truncate">{user?.display_name || user?.email}</p>
-                <p className="text-[10px] text-brand-action/80 dark:text-dark-primary font-bold uppercase tracking-widest truncate">
-                  {user?.role === 'super_admin' ? 'SUPER ADMIN' : 'ADMIN'}
-                </p>
-              </div>
-            )}
-          </div>
-
+          
+          {}
           <button onClick={toggleTheme} title="Tema Değiştir" className={`flex items-center gap-3 px-3 py-3 w-full rounded-xl transition-colors font-medium text-slate-300 hover:bg-white/10 hover:text-white ${!isExpanded && 'justify-center'}`}>
             {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
             {isExpanded && <span>{isDarkMode ? 'Aydınlık Mod' : 'Karanlık Mod'}</span>}
@@ -135,6 +125,19 @@ function Sidebar() {
             {isExpanded && <span>Şifremi Değiştir</span>}
           </button>
 
+          {}
+          <div className={`flex items-center gap-3 px-3 py-3 mt-4 mb-1 cursor-default ${!isExpanded && 'justify-center'}`}>
+            <UserCircle className="text-slate-400 dark:text-slate-500 flex-shrink-0" size={24} />
+            {isExpanded && (
+              <div className="overflow-hidden animate-fade-in">
+                <p className="text-sm text-slate-300 font-semibold truncate">{user?.display_name || user?.email}</p>
+                <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest truncate">
+                  {user?.role === 'super_admin' ? 'SUPER ADMIN' : 'ADMIN'}
+                </p>
+              </div>
+            )}
+          </div>
+
           <button onClick={handleLogout} title="Çıkış Yap" className={`flex items-center gap-3 px-3 py-3 w-full rounded-xl transition-colors font-medium text-security-red hover:bg-security-redBg hover:text-security-red ${!isExpanded && 'justify-center'}`}>
             <LogOut size={20} />
             {isExpanded && <span>Çıkış Yap</span>}
@@ -142,7 +145,7 @@ function Sidebar() {
         </div>
       </div>
 
-      {/* ŞİFRE DEĞİŞTİRME*/}
+      {}
       {isModalOpen && (
         <div className="fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center z-50">
           <div className="bg-white dark:bg-dark-surface p-6 rounded-2xl w-96 shadow-2xl border dark:border-dark-surfaceVariant transition-colors duration-300">

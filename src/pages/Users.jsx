@@ -130,15 +130,6 @@ function Users() {
                       <td className="p-4 text-slate-600 dark:text-dark-textLight">
                         {u.fingerprint_slot !== null ? `Slot #${u.fingerprint_slot}` : <span className="text-security-orange dark:text-orange-400 font-medium">Cihazdan Bekleniyor</span>}
                       </td>
-                      <td className="p-4 text-right">
-                        {(user?.role === 'super_admin' || (user?.role === 'admin' && u.role === 'user')) ? (
-                          <button onClick={() => confirmDelete(u.id, u.display_name)} className="text-security-red hover:text-red-700 dark:text-red-400 font-medium">
-                            Sil
-                          </button>
-                        ) : (
-                          <span className="text-slate-400 dark:text-dark-textLight text-xs italic">Yetki Yok</span>
-                        )}
-                      </td>
                     </tr>
                   ))
                 ) : (
